@@ -89,10 +89,10 @@ The module supports the `goauthentik/authentik` provider for the **current Authe
 | Provider version | Authentik server | Support |
 |---|---|---|
 | `2026.11.x` | 2026.11 | Current — supported, validated in CI |
-| `2026.8.x` | 2026.8 | Unsupported — v2.0.0 targets provider 2026.11+, which removed the RAC endpoints API |
+| `2026.8.x` | 2026.8 | Unsupported — v3.0.0 targets provider 2026.11+, which removed the RAC endpoints API |
 | `<= 2026.5.x` | 2026.5 | Unsupported |
 
-The previous minor is normally supported too, but Authentik 2026.11 removed the RAC endpoints API and the provider dropped `authentik_rac_endpoint`. A single configuration cannot support both schemas, so v2.0.0 requires provider 2026.11+; consumers still on Authentik 2026.8 must stay on module v1.x.
+The previous minor is normally supported too, but Authentik 2026.11 removed the RAC endpoints API and the provider dropped `authentik_rac_endpoint`. A single configuration cannot support both schemas, so v3.0.0 requires provider 2026.11+; consumers still on Authentik 2026.8 must stay on module v2.x.
 
 The `provider-matrix` workflow validates the module and examples against both ends of the window on every PR: the floor read from `versions.tf` and the latest upstream release. Inputs that depend on a newer **server** feature — for example `grant_types = ["token_exchange"]` (OAuth2/proxy) and SCIM `compatibility_mode = "gitlab"` (both Authentik 2026.8+), and RAC `access_group` (Authentik 2026.11+) — are called out where they are documented.
 
