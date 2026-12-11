@@ -13,7 +13,7 @@ terraform {
   required_providers {
     authentik = {
       source  = "goauthentik/authentik"
-      version = ">= 2026.5.0"
+      version = ">= 2026.11.0"
     }
     tls = {
       source  = "hashicorp/tls"
@@ -359,7 +359,12 @@ module "gws" {
   }
 }
 
-# RAC provider with inline mappings and two endpoints (RDP + SSH).
+# RAC provider with an inline mapping, scoped to a device access group.
+# Devices themselves are endpoint devices discovered by connector agents.
+resource "authentik_endpoints_device_access_group" "rac" {
+  name = "rac-devices"
+}
+
 module "rac_app" {
   source = "../../"
 
@@ -370,7 +375,9 @@ module "rac_app" {
   group = "Infrastructure"
 
   rac = {
-    connection_expiry = "minutes=30"
+    access_group        = authentik_endpoints_device_access_group.rac.id
+    connection_expiry   = "minutes=30"
+    maximum_connections = 2
     settings = {
       "security" = "any"
     }
@@ -378,22 +385,6 @@ module "rac_app" {
       {
         name       = "RAC username"
         expression = "return request.user.username"
-      },
-    ]
-    endpoints = [
-      {
-        name                = "windows-host"
-        host                = "10.0.0.10"
-        protocol            = "rdp"
-        maximum_connections = 2
-        settings = {
-          "enable-wallpaper" = "true"
-        }
-      },
-      {
-        name     = "linux-host"
-        host     = "10.0.0.20"
-        protocol = "ssh"
       },
     ]
   }

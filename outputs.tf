@@ -100,8 +100,8 @@ output "rac" {
   description = "RAC provider details. `null` when `protocol` is not `rac`. Sensitive because provider settings may contain credentials."
   sensitive   = true
   value = var.protocol == "rac" ? {
-    provider_id = authentik_provider_rac.this[0].id
-    endpoints   = authentik_rac_endpoint.this[*].name
+    provider_id  = authentik_provider_rac.this[0].id
+    access_group = authentik_provider_rac.this[0].access_group
   } : null
 }
 

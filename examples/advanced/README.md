@@ -2,8 +2,8 @@
 
 Kitchen-sink configuration that exercises every option the module exposes:
 self-generated signing/encryption/verification key pairs (via the `tls`
-provider), inline property mappings, provider tuning, RAC endpoints, and a
-SCIM backchannel provider.
+provider), inline property mappings, provider tuning, a RAC device access
+group, and a SCIM backchannel provider.
 
 ## What it does
 
@@ -22,7 +22,7 @@ SCIM backchannel provider.
 | `wsfed` | WS-Federation | Signing/encryption keys, attribute mapping (Enterprise) |
 | `office365` | Microsoft Entra | Dry-run, user/group mappings (Enterprise) |
 | `gws` | Google Workspace | Dry-run, delegated subject, user/group mappings (Enterprise) |
-| `rac_app` | RAC | Inline mappings, RDP + SSH endpoints (Enterprise) |
+| `rac_app` | RAC | Device access group scoping, inline mapping, connection limit (Enterprise) |
 | `ssf_app` | SSF | Signing key, event retention (Enterprise) |
 
 ## Prerequisites
@@ -45,7 +45,7 @@ tofu apply
 
 - `main.tf` — certificate generation, one module block per application
 - `variables.tf` — sensitive inputs for the apps
-- `outputs.tf` — client IDs, metadata URL, SCIM token, shared secrets, RAC endpoints
+- `outputs.tf` — client IDs, metadata URL, SCIM token, shared secrets
 - `terraform.tfvars.example` — template for `terraform.tfvars`
 
 See the [provider reference](../docs/protocols.md) for a description of every

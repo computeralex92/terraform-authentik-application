@@ -67,7 +67,7 @@ Ready-to-run examples live in the `examples/` directory, each with its own READM
 |---|---|
 | [`examples/minimal`](examples/minimal) | Single OAuth2 application — the bare minimum to get started |
 | [`examples/complete`](examples/complete) | One application per supported protocol: OAuth2, SAML + SCIM backchannel, proxy, LDAP, RADIUS, WS-Federation, Microsoft Entra, Google Workspace, RAC, and SSF |
-| [`examples/advanced`](examples/advanced) | Kitchen-sink: self-generated signing/encryption key pairs (`tls` provider), inline property mappings, provider tuning options, RAC endpoints, and a SCIM backchannel |
+| [`examples/advanced`](examples/advanced) | Kitchen-sink: self-generated signing/encryption key pairs (`tls` provider), inline property mappings, provider tuning options, a RAC device access group, and a SCIM backchannel |
 
 `examples/minimal` is the quickest first run; `examples/complete` is the best starting point for catalog-style usage; `examples/advanced` shows every option the module exposes.
 
@@ -83,15 +83,17 @@ Releases are cut from `main` after the relevant PRs are merged. Feature addition
 
 ## Supported provider versions
 
-The module supports the `goauthentik/authentik` provider for the **current Authentik minor release and the previous one**. It declares a lower bound only (`>= 2026.5.0`) and deliberately no upper bound, so newer provider releases keep working; the consuming root should still pin the provider to the Authentik server it targets.
+The module supports the `goauthentik/authentik` provider for the **current Authentik minor release**. It declares a lower bound only (`>= 2026.11.0`) and deliberately no upper bound, so newer provider releases keep working; the consuming root should still pin the provider to the Authentik server it targets.
 
 | Provider version | Authentik server | Support |
 |---|---|---|
-| `2026.8.x` | 2026.8 | Current — supported, validated in CI |
-| `2026.5.x` | 2026.5 | Previous minor — supported, validated in CI |
-| `<= 2026.2.x` | 2026.2 | Unsupported |
+| `2026.11.x` | 2026.11 | Current — supported, validated in CI |
+| `2026.8.x` | 2026.8 | Unsupported — v3.0.0 targets provider 2026.11+, which removed the RAC endpoints API |
+| `<= 2026.5.x` | 2026.5 | Unsupported |
 
-The `provider-matrix` workflow validates the module and examples against both ends of the window on every PR: the floor read from `versions.tf` and the latest upstream release. Inputs that depend on a newer **server** feature — for example `grant_types = ["token_exchange"]` (OAuth2/proxy) and SCIM `compatibility_mode = "gitlab"`, both Authentik 2026.8+ — are called out where they are documented.
+The previous minor is normally supported too, but Authentik 2026.11 removed the RAC endpoints API and the provider dropped `authentik_rac_endpoint`. A single configuration cannot support both schemas, so v3.0.0 requires provider 2026.11+; consumers still on Authentik 2026.8 must stay on module v2.x.
+
+The `provider-matrix` workflow validates the module and examples against both ends of the window on every PR: the floor read from `versions.tf` and the latest upstream release. Inputs that depend on a newer **server** feature — for example `grant_types = ["token_exchange"]` (OAuth2/proxy) and SCIM `compatibility_mode = "gitlab"` (both Authentik 2026.8+), and RAC `access_group` (Authentik 2026.11+) — are called out where they are documented.
 
 ## Further documentation
 

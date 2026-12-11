@@ -452,35 +452,30 @@ variable "google_workspace" {
 variable "rac" {
   description = <<-EOT
     RAC (Remote Access Control) provider configuration. Required when
-    `protocol = "rac"`. Provides SSH/RDP/VNC access to remote machines defined
-    as `endpoints`. `mappings` creates RAC property mappings and attaches them;
-    `property_mappings` references existing RAC property mapping IDs.
+    `protocol = "rac"`. Devices are endpoint devices created by connector
+    agents (Authentik 2026.11+); `access_group` scopes the provider to an
+    existing device access group (UUID), otherwise every device the user can
+    access is reachable. `mappings` creates RAC property mappings and attaches
+    them; `property_mappings` references existing RAC property mapping IDs.
   EOT
   type = object({
-    connection_expiry = optional(string)
-    settings          = optional(map(any))
+    access_group        = optional(string)
+    auth_mode           = optional(string)
+    connection_expiry   = optional(string)
+    maximum_connections = optional(number)
+    settings            = optional(map(any))
     mappings = optional(list(object({
       name       = string
       expression = optional(string)
       settings   = optional(map(any))
     })))
     property_mappings = optional(list(string))
-    endpoints = optional(list(object({
-      name                = string
-      host                = string
-      protocol            = string
-      maximum_connections = optional(number)
-      settings            = optional(map(any))
-      property_mappings   = optional(list(string))
-    })))
   })
   default = null
 
   validation {
-    condition = var.rac == null || alltrue([
-      for endpoint in var.rac.endpoints == null ? [] : var.rac.endpoints : contains(["rdp", "vnc", "ssh"], endpoint.protocol)
-    ])
-    error_message = "`rac` endpoints `protocol` must be one of 'rdp', 'vnc', or 'ssh'."
+    condition     = var.rac == null || var.rac.auth_mode == null || contains(["static", "prompt"], var.rac.auth_mode)
+    error_message = "`rac.auth_mode` must be 'static' or 'prompt'."
   }
 }
 

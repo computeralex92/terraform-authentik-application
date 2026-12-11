@@ -85,7 +85,7 @@ run "scim_invalid_auth_mode" {
   expect_failures = [var.scim]
 }
 
-run "rac_invalid_endpoint_protocol" {
+run "rac_invalid_auth_mode" {
   command = plan
 
   variables {
@@ -94,13 +94,7 @@ run "rac_invalid_endpoint_protocol" {
     protocol = "rac"
 
     rac = {
-      endpoints = [
-        {
-          name     = "bad-host"
-          host     = "10.0.0.10"
-          protocol = "telnet"
-        },
-      ]
+      auth_mode = "magic"
     }
   }
 

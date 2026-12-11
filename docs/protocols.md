@@ -70,9 +70,12 @@ See the generated [Inputs table](../README.md#inputs) for the full schema and de
 
 ## RAC provider block (`rac`)
 
-- `endpoints` lists the remote machines (`name`, `host`, `protocol` of `rdp`/`vnc`/`ssh`, plus optional `maximum_connections`, `settings`, and `property_mappings`).
+- Devices are Authentik **endpoint devices** (Authentik 2026.11+), discovered by connector agents; the module does not create or manage them.
+- `access_group` scopes the provider to an existing device access group (UUID) — without it, every device the user can access is reachable through the provider.
+- `maximum_connections` caps concurrent connections per device (`-1` disables the limit); `auth_mode` (`prompt` / `static`) controls credential handling; `connection_expiry` and `settings` tune the provider.
 - `mappings` creates RAC property mappings and attaches them; `property_mappings` references existing RAC property mapping IDs.
-- `connection_expiry` and `settings` tune the provider; uses `authorization_flow` (and optionally `authentication_flow`).
+- Uses `authorization_flow` (and optionally `authentication_flow`).
+- The `endpoints` input was removed in v3.0.0: Authentik 2026.11 converted RAC endpoints into endpoint devices and removed the endpoints API ([authentik#26328](https://github.com/goauthentik/authentik/pull/26328)). The module forgets the old endpoint state without destroying the migrated devices.
 - Requires an [Authentik Enterprise license](https://goauthentik.io/pricing/); see [Supported protocols](../README.md#supported-protocols).
 
 ## SSF provider block (`ssf`)

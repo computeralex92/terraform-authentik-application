@@ -446,22 +446,25 @@ resource "authentik_provider_rac" "this" {
   name                = var.name
   authorization_flow  = data.authentik_flow.authorization[0].id
   authentication_flow = try(data.authentik_flow.authentication[0].id, null)
+  access_group        = var.rac.access_group
+  auth_mode           = var.rac.auth_mode
   connection_expiry   = var.rac.connection_expiry
+  maximum_connections = var.rac.maximum_connections
   settings            = var.rac.settings == null ? null : jsonencode(var.rac.settings)
 
   property_mappings = length(local.rac_property_mappings) > 0 ? local.rac_property_mappings : null
 }
 
-resource "authentik_rac_endpoint" "this" {
-  count = var.protocol == "rac" ? length(try(coalesce(var.rac.endpoints, []), [])) : 0
+# Authentik 2026.11 converted RAC endpoints into endpoint devices and removed
+# the /rac/endpoints/ API, so the provider no longer has authentik_rac_endpoint.
+# Forget the old state entries without destroying the devices the server
+# migration created for them.
+removed {
+  from = authentik_rac_endpoint.this
 
-  name                = var.rac.endpoints[count.index].name
-  host                = var.rac.endpoints[count.index].host
-  protocol            = var.rac.endpoints[count.index].protocol
-  protocol_provider   = authentik_provider_rac.this[0].id
-  maximum_connections = var.rac.endpoints[count.index].maximum_connections
-  settings            = var.rac.endpoints[count.index].settings == null ? null : jsonencode(var.rac.endpoints[count.index].settings)
-  property_mappings   = var.rac.endpoints[count.index].property_mappings
+  lifecycle {
+    destroy = false
+  }
 }
 
 resource "authentik_provider_ssf" "this" {

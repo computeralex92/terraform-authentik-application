@@ -11,7 +11,7 @@ terraform {
   required_providers {
     authentik = {
       source  = "goauthentik/authentik"
-      version = ">= 2026.5.0"
+      version = ">= 2026.11.0"
     }
   }
 }
@@ -159,13 +159,6 @@ module "rac_app" {
 
   rac = {
     connection_expiry = "minutes=30"
-    endpoints = [
-      {
-        name     = "windows-host"
-        host     = "10.0.0.10"
-        protocol = "rdp"
-      },
-    ]
   }
 }
 

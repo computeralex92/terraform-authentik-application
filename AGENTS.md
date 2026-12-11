@@ -12,9 +12,10 @@ The module is consumed from a separate configuration repo that defines the appli
 - `authorization_flow`, `invalidation_flow`, `authentication_flow` — flow **slugs** (defaults to the standard Authentik flows); not used by LDAP or by the provisioning/SSF providers (Microsoft Entra, Google Workspace, SSF). RAC uses authorization (and optionally authentication) but no invalidation flow.
 - `bind_flow`, `unbind_flow` — flow **slugs** used by the LDAP provider.
 - `base_url` — optional; builds derived URLs (e.g. SAML metadata URL) in outputs.
+- `rac` — `access_group` (UUID of an existing endpoint device access group), `maximum_connections`, `auth_mode`, `connection_expiry`, `settings`, `mappings`, `property_mappings`. RAC devices are endpoint devices created by connector agents; the module does not create them and the old `endpoints` input is gone (v3.0.0).
 - Outputs: `application_id` (slug), `application_uuid` (pk, for use as an `authentik_policy_binding` `target`), `provider_id`, and per-protocol blocks — `oauth2` (sensitive), `saml`, `proxy`, `ldap`, `radius` (sensitive), `ws_federation`, `microsoft_entra` (sensitive), `google_workspace` (sensitive), `rac` (sensitive), `ssf`, `scim` (sensitive) — each `null` when not applicable.
 
-Per invocation the module creates: the protocol provider (including RAC endpoints), optional SCIM backchannel provider, inline property mappings (OAuth/proxy scopes, SAML/WS-Fed attributes, RADIUS mappings, Entra/Google Workspace user and group mappings, RAC mappings, SCIM user/group mappings), and the `authentik_application`.
+Per invocation the module creates: the protocol provider, optional SCIM backchannel provider, inline property mappings (OAuth/proxy scopes, SAML/WS-Fed attributes, RADIUS mappings, Entra/Google Workspace user and group mappings, RAC mappings, SCIM user/group mappings), and the `authentik_application`.
 
 The WS-Federation, Microsoft Entra, Google Workspace, RAC, and SSF providers require an Authentik Enterprise license.
 
@@ -44,8 +45,8 @@ Resource labels: `this` for a resource that is the only one of its type; a role-
 ## Provider
 
 - Source: `goauthentik/authentik` (registry.terraform.io/providers/goauthentik/authentik)
-- The module sets a lower bound (`>= 2026.5.0`) and deliberately no upper bound; the consuming root config must pin the provider to the version of the Authentik server it targets (e.g. provider `2026.5.x` pairs with Authentik `2026.5`).
-- Support window: the current Authentik provider minor and the previous one (currently `2026.8.x` and `2026.5.x`). The `versions.tf` floor tracks the oldest supported release; when advancing it, update the supported-versions table in `docs/header.md`. The `provider-matrix` workflow reads the floor from `versions.tf` and resolves the latest upstream at run time, so it needs no edit.
+- The module sets a lower bound (`>= 2026.11.0`) and deliberately no upper bound; the consuming root config must pin the provider to the version of the Authentik server it targets (e.g. provider `2026.11.x` pairs with Authentik `2026.11`).
+- Support window: the current Authentik provider minor (currently `2026.11.x`). v3.0.0 dropped `2026.8.x`: provider 2026.11 removed `authentik_rac_endpoint` (RAC endpoints became endpoint devices), and one configuration cannot target both schemas. The `versions.tf` floor tracks the oldest supported release; when advancing it, update the supported-versions table in `docs/header.md`. The `provider-matrix` workflow reads the floor from `versions.tf` and resolves the latest upstream at run time, so it needs no edit.
 - Auth: `AUTHENTIK_URL` and `AUTHENTIK_TOKEN` env vars (token from a superuser account). Never hardcode tokens in the module.
 
 ## Versioning
@@ -91,6 +92,7 @@ Commits and PRs authored with AI assistance (opencode, Copilot, Claude Code, or 
 - `plan`/`apply` require a live, reachable Authentik instance — there is no offline path.
 - Authentik's API is eventually consistent; resources often depend on others (e.g. a provider/application must exist before a flow references it). Use explicit `depends_on` where ordering matters instead of relying on implicit references alone.
 - The provider is not available offline; first `terraform init` needs network access to fetch it.
+- RAC: Authentik 2026.11 replaced RAC endpoints with endpoint devices and removed the endpoints API, so provider 2026.11 dropped `authentik_rac_endpoint`. The module forgets old endpoint state via a `removed` block (`destroy = false`); devices are created by connector agents, not by the module.
 - The Enterprise-only protocols (WS-Federation, Microsoft Entra, Google Workspace, RAC, SSF) are covered only by static validation — they have **not** been tested against a live Enterprise-licensed instance. Do not claim live verification for them.
 
 ## Agent skills

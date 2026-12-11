@@ -18,7 +18,7 @@ Creates one Authentik application per protocol:
 | `wsfed_app` | WS-Federation | Enterprise only |
 | `office365` | Microsoft Entra | Enterprise only, `dry_run = true` |
 | `gws` | Google Workspace | Enterprise only, `dry_run = true` |
-| `rac_app` | RAC | Single RDP endpoint |
+| `rac_app` | RAC | Connection expiry tuning |
 | `ssf_app` | SSF | Enterprise only |
 
 Outputs expose the client IDs, SAML metadata URL, SCIM token, and shared
