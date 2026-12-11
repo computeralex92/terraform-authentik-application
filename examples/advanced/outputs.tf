@@ -41,11 +41,6 @@ output "gws_default_group_email_domain" {
   value       = module.gws.google_workspace.default_group_email_domain
 }
 
-output "rac_endpoints" {
-  description = "RAC endpoint names."
-  value       = module.rac_app.rac.endpoints
-}
-
 output "ssf_provider_id" {
   description = "SSF provider ID."
   value       = module.ssf_app.ssf.provider_id

@@ -430,13 +430,6 @@ run "rac" {
           expression = "return {}"
         },
       ]
-      endpoints = [
-        {
-          name     = "windows-host"
-          host     = "10.0.0.10"
-          protocol = "rdp"
-        },
-      ]
     }
   }
 
@@ -459,11 +452,6 @@ run "rac" {
   assert {
     condition     = length(authentik_property_mapping_provider_rac.this) == 1
     error_message = "rac mapping must be created"
-  }
-
-  assert {
-    condition     = length(authentik_rac_endpoint.this) == 1
-    error_message = "rac endpoint must be created"
   }
 }
 
